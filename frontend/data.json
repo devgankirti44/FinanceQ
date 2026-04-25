@@ -1,0 +1,49 @@
+{
+    "app": {
+        "name": "FinanceIQ",
+        "version": "1.0",
+        "currency": "₹",
+        "defaultIncome": 50000
+    },
+    "categories": {
+        "expense": [
+            {"id": 1, "name": "Food", "icon": "utensils", "color": "#f87171"},
+            {"id": 2, "name": "Travel", "icon": "car", "color": "#fbbf24"},
+            {"id": 3, "name": "Bills", "icon": "file-invoice", "color": "#60a5fa"},
+            {"id": 4, "name": "Shopping", "icon": "bag-shopping", "color": "#a78bfa"},
+            {"id": 5, "name": "Rent", "icon": "house", "color": "#fb923c"},
+            {"id": 6, "name": "Health", "icon": "heart-pulse", "color": "#f472b6"},
+            {"id": 7, "name": "Other", "icon": "ellipsis", "color": "#94a3b8"}
+        ],
+        "income": [
+            {"id": 1, "name": "Salary", "icon": "user-tie", "color": "#34d399"},
+            {"id": 2, "name": "Freelance", "icon": "laptop-code", "color": "#60a5fa"},
+            {"id": 3, "name": "Business", "icon": "store", "color": "#fbbf24"},
+            {"id": 4, "name": "Investment", "icon": "chart-line", "color": "#a78bfa"},
+            {"id": 5, "name": "Other", "icon": "coins", "color": "#94a3b8"}
+        ]
+    },
+    "tips": [
+        "💡 Save at least 20% of your income",
+        "📊 Track every expense, no matter how small",
+        "🎯 Set monthly budget limits",
+        "🏦 Build an emergency fund first",
+        "📉 Cut unnecessary subscriptions",
+        "💰 Pay yourself first — save before spending",
+        "🔄 Review your budget weekly"
+    ],
+    "healthRules": {
+        "excellent": {"min": 80, "label": "Excellent", "color": "#34d399", "emoji": "🟢"},
+        "good": {"min": 60, "label": "Good", "color": "#fbbf24", "emoji": "🟡"},
+        "fair": {"min": 40, "label": "Fair", "color": "#f97316", "emoji": "🟠"},
+        "poor": {"min": 0, "label": "Needs Work", "color": "#ef4444", "emoji": "🔴"}
+    },
+    "navigation": [
+        {"name": "Dashboard", "page": "dashboard.html", "icon": "th-large", "color": "blue"},
+        {"name": "Income", "page": "income.html", "icon": "coins", "color": "green"},
+        {"name": "Expenses", "page": "expense.html", "icon": "receipt", "color": "red"},
+        {"name": "Transfer", "page": "transfer.html", "icon": "paper-plane", "color": "purple"},
+        {"name": "Savings", "page": "savings.html", "icon": "piggy-bank", "color": "yellow"},
+        {"name": "Analytics", "page": "analytics.html", "icon": "chart-pie", "color": "cyan"}
+    ]
+}

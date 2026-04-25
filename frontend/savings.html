@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savings - FinanceIQ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#040812;color:#fff;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 30% 50%,rgba(245,158,11,0.08),transparent),radial-gradient(ellipse at 80% 30%,rgba(16,185,129,0.06),transparent)}
+.w{position:relative;z-index:1;max-width:520px;margin:40px auto;padding:0 20px}
+.back{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:50px;color:#94a3b8;font-size:14px;font-weight:600;text-decoration:none;transition:0.3s;margin-bottom:24px}
+.back:hover{background:rgba(255,255,255,0.1);color:#fff;transform:translateX(-4px)}
+.title{font-size:34px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.sub{color:rgba(255,255,255,0.35);font-size:14px;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);border-radius:50px;font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:28px}
+.glass{background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.06);border-radius:22px;padding:28px;margin-bottom:24px}
+.f{position:relative;margin-bottom:18px}
+.f i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#475569;font-size:16px;transition:0.3s;pointer-events:none}
+.f input{width:100%;padding:15px 16px 15px 48px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.07);border-radius:14px;color:#fff;font-size:15px;font-family:inherit;outline:none;transition:0.3s}
+.f input:focus{border-color:#f59e0b;box-shadow:0 0 25px rgba(245,158,11,0.12)}
+.f input:focus+i{color:#fbbf24;transform:translateY(-50%) scale(1.15)}
+.f input::placeholder{color:rgba(255,255,255,0.25)}
+.btn{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#92400e,#d97706,#fbbf24);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;transition:0.4s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(245,158,11,0.3)}
+.toast{display:none;align-items:center;gap:10px;padding:14px 20px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);border-radius:14px;margin-top:16px;font-size:14px;font-weight:600;color:#fde68a}
+.toast.show{display:flex;animation:pop 0.4s cubic-bezier(0.175,0.885,0.32,1.275)}
+@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+.item{padding:20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:16px;margin-bottom:12px;transition:0.3s;animation:sl 0.4s ease both}
+.item:hover{transform:translateY(-4px);border-color:rgba(245,158,11,0.2)}
+@keyframes sl{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.prog-track{width:100%;height:8px;background:rgba(255,255,255,0.05);border-radius:10px;margin-top:12px;overflow:hidden}
+.prog-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#d97706,#fbbf24);transition:width 1.5s cubic-bezier(0.4,0,0.2,1)}
+.empty{text-align:center;padding:50px;opacity:0.3}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}.shake{animation:shake 0.35s}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="w">
+<a href="dashboard.html" class="back"><i class="fas fa-arrow-left"></i> Back</a>
+<h1 class="title"><i class="fas fa-piggy-bank" style="margin-right:10px"></i>Savings Goals</h1>
+<p class="sub">Set financial goals and track progress</p>
+<div class="badge"><i class="fas fa-bullseye"></i> Goals: <span id="count">0</span></div>
+<div class="glass">
+<div class="f"><input id="goalName" placeholder="Goal name (e.g. Vacation)" autocomplete="off"><i class="fas fa-star"></i></div>
+<div class="f"><input id="goalTarget" type="number" placeholder="Target amount" autocomplete="off"><i class="fas fa-flag-checkered"></i></div>
+<div class="f"><input id="goalSaved" type="number" placeholder="Already saved" autocomplete="off"><i class="fas fa-indian-rupee-sign"></i></div>
+<button class="btn" onclick="addGoal()"><i class="fas fa-plus" style="margin-right:8px"></i>Add Goal</button>
+<div class="toast" id="toast"><i class="fas fa-check-circle" style="font-size:20px"></i>Goal added!</div>
+</div>
+<div id="savingsList"></div>
+</div>
+<script>
+
+
+// 1. Function to Add a Goal
+// Function to Load and Display Goals below the form
+function loadSavingsList() {
+    fetch("http://localhost/testproj/backend/get_saving_list.php") // Use relative path to avoid red line errors
+    .then(res => res.json())
+    .then(data => {
+        let listHTML = "";
+        const listDiv = document.getElementById("savingsList");
+        if (!listDiv) return;
+
+        if (data.length === 0) {
+            listDiv.innerHTML = '<div class="empty">No goals yet. Add one above!</div>';
+            return;
+        }
+
+        data.forEach(goal => {
+            let progress = (goal.target > 0) ? (goal.amount / goal.target) * 100 : 0;
+            progress = Math.min(progress, 100);
+
+            listHTML += `
+                <div class="glass" style="margin-top:15px; padding:20px; border-radius:15px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px">
+                        <span style="font-weight:700">${goal.title}</span>
+                        <span style="font-size:0.9em; opacity:0.7">₹${goal.amount} / ₹${goal.target}</span>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.1); height:8px; border-radius:10px">
+                        <div style="width:${progress}%; background:#fcd34d; height:100%; border-radius:10px; transition:0.5s"></div>
+                    </div>
+                </div>`;
+        });
+        listDiv.innerHTML = listHTML;
+    })
+    .catch(err =>
+        console.error("Error loading savings list:", err));
+}
+
+// Function to Add Goal
+function addGoal() {
+    let name = document.getElementById("goalName").value; 
+    let target = document.getElementById("goalTarget").value;
+    let saved = document.getElementById("goalSaved").value;
+
+    if (!name || !target || !saved) {
+        alert("Fill all fields");
+        return;
+    }
+
+    let formData = new URLSearchParams();
+    formData.append("title", name);  
+    formData.append("target", target);
+    formData.append("amount", saved); 
+
+    fetch("http://localhost/testproj/backend/add_savings.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData
+    })
+    .then(res => res.text())
+    .then(data => {
+        if (data.includes("success")) {
+            // Clear inputs
+            document.getElementById("goalName").value = "";
+            document.getElementById("goalTarget").value = "";
+            document.getElementById("goalSaved").value = "";
+            
+            // 🔥 REFRESH THE LIST BELOW IMMEDIATELY
+            loadSavingsList(); 
+        } else {
+            alert("Error: " + data);
+        }
+    });
+}
+
+// 3. Load the list automatically when the page opens
+window.onload = loadSavingsList;
+
+</script>
+</body>
+</html>

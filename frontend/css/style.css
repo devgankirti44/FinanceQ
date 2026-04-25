@@ -1,0 +1,2434 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+
+/* ==========================================
+   CSS VARIABLES & THEME SYSTEM
+   ========================================== */
+:root {
+    --bg-primary: #040812;
+    --bg-secondary: #0a1128;
+    --bg-card: rgba(255,255,255,0.03);
+    --bg-card-hover: rgba(255,255,255,0.06);
+    --border-color: rgba(255,255,255,0.05);
+    --border-hover: rgba(255,255,255,0.12);
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255,255,255,0.6);
+    --text-muted: rgba(255,255,255,0.3);
+
+    --accent-blue: #3b82f6;
+    --accent-purple: #8b5cf6;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-yellow: #f59e0b;
+    --accent-cyan: #06b6d4;
+    --accent-pink: #ec4899;
+    --accent-orange: #f97316;
+
+    --glow-blue: rgba(59,130,246,0.15);
+    --glow-green: rgba(16,185,129,0.15);
+    --glow-red: rgba(239,68,68,0.15);
+    --glow-purple: rgba(139,92,246,0.15);
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
+    --shadow-md: 0 8px 30px rgba(0,0,0,0.3);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.4);
+    --shadow-glow-blue: 0 0 40px rgba(59,130,246,0.15);
+    --shadow-glow-green: 0 0 40px rgba(16,185,129,0.15);
+
+    --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --transition-bounce: 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    --sidebar-width: 280px;
+    --navbar-height: 70px;
+}
+
+/* Light theme override */
+[data-theme="light"] {
+    --bg-primary: #f0f4f8;
+    --bg-secondary: #ffffff;
+    --bg-card: rgba(0,0,0,0.03);
+    --bg-card-hover: rgba(0,0,0,0.06);
+    --border-color: rgba(0,0,0,0.08);
+    --border-hover: rgba(0,0,0,0.15);
+    --text-primary: #0f172a;
+    --text-secondary: rgba(0,0,0,0.6);
+    --text-muted: rgba(0,0,0,0.3);
+}
+
+/* ==========================================
+   RESET & BASE
+   ========================================== */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.6;
+    transition: background 0.5s, color 0.5s;
+}
+
+::selection {
+    background: var(--accent-blue);
+    color: white;
+}
+
+/* ==========================================
+   ANIMATED BACKGROUND
+   ========================================== */
+#particleCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.mesh-gradient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 80% 50% at 10% 30%, rgba(59,130,246,0.06), transparent),
+        radial-gradient(ellipse 60% 70% at 90% 20%, rgba(139,92,246,0.05), transparent),
+        radial-gradient(ellipse 70% 50% at 50% 90%, rgba(16,185,129,0.04), transparent),
+        radial-gradient(ellipse 40% 40% at 70% 60%, rgba(236,72,153,0.03), transparent);
+    animation: meshShift 30s ease-in-out infinite alternate;
+}
+
+@keyframes meshShift {
+    0% { filter: hue-rotate(0deg); opacity: 1; }
+    50% { filter: hue-rotate(20deg); opacity: 0.8; }
+    100% { filter: hue-rotate(-10deg); opacity: 1; }
+}
+
+.grid-lines {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--border-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black, transparent);
+    opacity: 0.4;
+}
+
+/* ==========================================
+   SCROLLBAR
+   ========================================== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); }
+
+/* ==========================================
+   LAYOUT
+   ========================================== */
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    position: relative;
+    z-index: 1;
+    transition: margin-left var(--transition-normal);
+}
+
+@media (max-width: 1024px) {
+    .main-content {
+        margin-left: 0;
+    }
+}
+
+/* ==========================================
+   SIDEBAR
+   ========================================== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: rgba(8, 12, 30, 0.95);
+    backdrop-filter: blur(40px);
+    border-right: 1px solid var(--border-color);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition-normal), width var(--transition-normal);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.sidebar-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.sidebar-logo-icon {
+    width: 46px;
+    height: 46px;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: var(--shadow-glow-blue);
+    animation: logoBreath 4s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+@keyframes logoBreath {
+    0%, 100% { box-shadow: 0 0 20px rgba(59,130,246,0.2); }
+    50% { box-shadow: 0 0 40px rgba(59,130,246,0.4); }
+}
+
+.sidebar-logo-text h2 {
+    font-size: 20px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff, #a5b4fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+}
+
+.sidebar-logo-text p {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.sidebar-nav {
+    padding: 16px 12px;
+    flex: 1;
+}
+
+.nav-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    padding: 16px 16px 8px;
+    font-weight: 700;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 18px;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all var(--transition-fast);
+    position: relative;
+    cursor: pointer;
+    margin-bottom: 2px;
+}
+
+.nav-item:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+    transform: translateX(4px);
+}
+
+.nav-item.active {
+    background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(139,92,246,0.08));
+    color: var(--accent-blue);
+    font-weight: 600;
+    border: 1px solid rgba(59,130,246,0.15);
+}
+
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 20px;
+    background: var(--accent-blue);
+    border-radius: 0 4px 4px 0;
+}
+
+.nav-item i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.nav-item .nav-badge {
+    margin-left: auto;
+    background: var(--accent-red);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    min-width: 20px;
+    text-align: center;
+}
+
+.sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: var(--radius-md);
+    transition: background var(--transition-fast);
+    cursor: pointer;
+}
+
+.sidebar-user:hover {
+    background: var(--bg-card-hover);
+}
+
+.sidebar-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.sidebar-user-info .name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.sidebar-user-info .role {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Mobile sidebar */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 190;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+@media (max-width: 1024px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .sidebar.open {
+        transform: translateX(0);
+    }
+}
+
+.menu-toggle {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all var(--transition-fast);
+}
+
+.menu-toggle:hover {
+    background: var(--bg-card-hover);
+}
+
+@media (max-width: 1024px) {
+    .menu-toggle { display: flex; }
+}
+
+/* Sidebar collapse on desktop */
+.sidebar.collapsed {
+    width: 76px;
+}
+
+.sidebar.collapsed .sidebar-logo-text,
+.sidebar.collapsed .nav-section-label,
+.sidebar.collapsed .nav-item span,
+.sidebar.collapsed .nav-badge,
+.sidebar.collapsed .sidebar-user-info {
+    display: none;
+}
+
+.sidebar.collapsed .nav-item {
+    justify-content: center;
+    padding: 14px;
+}
+
+.sidebar.collapsed ~ .main-content {
+    margin-left: 76px;
+}
+
+.collapse-btn {
+    position: absolute;
+    top: 28px;
+    right: -14px;
+    width: 28px;
+    height: 28px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 11px;
+    transition: all var(--transition-fast);
+    z-index: 10;
+}
+
+.collapse-btn:hover {
+    background: var(--accent-blue);
+    color: white;
+    border-color: var(--accent-blue);
+}
+
+@media (max-width: 1024px) {
+    .collapse-btn { display: none; }
+}
+
+/* ==========================================
+   TOP NAVBAR
+   ========================================== */
+.top-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(4, 8, 18, 0.8);
+    backdrop-filter: blur(30px) saturate(1.5);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 32px;
+    height: var(--navbar-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background var(--transition-normal);
+}
+
+[data-theme="light"] .top-navbar {
+    background: rgba(240,244,248,0.85);
+}
+
+.navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.navbar-search {
+    position: relative;
+    width: 320px;
+}
+
+.navbar-search input {
+    width: 100%;
+    padding: 10px 16px 10px 42px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: all var(--transition-fast);
+}
+
+.navbar-search input:focus {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    background: var(--bg-card-hover);
+}
+
+.navbar-search input::placeholder {
+    color: var(--text-muted);
+}
+
+.navbar-search i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.navbar-search .search-shortcut {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .navbar-search { display: none; }
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.navbar-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 17px;
+    transition: all var(--transition-fast);
+    position: relative;
+}
+
+.navbar-btn:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.navbar-btn .badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent-red);
+    border-radius: 50%;
+    border: 2px solid var(--bg-primary);
+    animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+}
+
+.navbar-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    border: 2px solid transparent;
+    text-transform: uppercase;
+}
+
+.navbar-avatar:hover {
+    border-color: var(--accent-blue);
+    box-shadow: var(--shadow-glow-blue);
+    transform: scale(1.05);
+}
+
+.navbar-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--border-color);
+    margin: 0 4px;
+}
+
+/* ==========================================
+   PAGE CONTENT
+   ========================================== */
+.page-content {
+    padding: 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .page-content { padding: 20px 16px; }
+    .top-navbar { padding: 0 16px; }
+}
+
+/* ==========================================
+   HERO BANNER
+   ========================================== */
+.hero-banner {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(139,92,246,0.05));
+    border: 1px solid rgba(59,130,246,0.1);
+    border-radius: var(--radius-xl);
+    padding: 36px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.7s ease-out;
+}
+
+.hero-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.08), transparent 60%);
+    animation: heroPulse 8s ease-in-out infinite;
+}
+
+@keyframes heroPulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.2); opacity: 1; }
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.15);
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    margin-bottom: 16px;
+}
+
+.hero-eyebrow .live-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent-green);
+    border-radius: 50%;
+    animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.hero-title {
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 8px;
+}
+
+.hero-title .gradient {
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #34d399, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 300% 300%;
+    animation: gradientFlow 8s ease infinite;
+}
+
+@keyframes gradientFlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.hero-subtitle {
+    color: var(--text-secondary);
+    font-size: 15px;
+    max-width: 500px;
+}
+
+.hero-date {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    cursor: default;
+    transition: all var(--transition-fast);
+}
+
+.hero-chip:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-card-hover);
+    transform: translateY(-2px);
+}
+
+.hero-chip.streak { color: #fbbf24; border-color: rgba(251,191,36,0.2); background: rgba(251,191,36,0.08); }
+.hero-chip.score { color: #34d399; border-color: rgba(52,211,153,0.2); background: rgba(52,211,153,0.08); }
+
+@media (max-width: 768px) {
+    .hero-banner { padding: 24px; }
+    .hero-title { font-size: 26px; }
+}
+
+/* ==========================================
+   SECTION HEADERS
+   ========================================== */
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title h2 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.section-title .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-color), transparent);
+    margin-left: 16px;
+}
+
+.section-action {
+    font-size: 13px;
+    color: var(--accent-blue);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.section-action:hover {
+    color: #93c5fd;
+    gap: 10px;
+}
+
+/* ==========================================
+   STAT CARDS
+   ========================================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+@media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .stats-grid { grid-template-columns: 1fr; }
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-slow);
+    cursor: default;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.stat-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-card:hover::before {
+    opacity: 1;
+}
+
+.stat-card .card-glow {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    opacity: 0;
+    transition: opacity 0.6s;
+    pointer-events: none;
+}
+
+.stat-card:hover .card-glow { opacity: 1; }
+
+/* Income */
+.stat-card.income::before { background: linear-gradient(90deg, var(--accent-green), transparent); }
+.stat-card.income .card-glow { background: radial-gradient(circle at 30% 30%, var(--glow-green), transparent 60%); }
+.stat-card.income .stat-icon-box { background: rgba(16,185,129,0.1); color: var(--accent-green); }
+
+/* Expense */
+.stat-card.expense::before { background: linear-gradient(90deg, var(--accent-red), transparent); }
+.stat-card.expense .card-glow { background: radial-gradient(circle at 30% 30%, var(--glow-red), transparent 60%); }
+.stat-card.expense .stat-icon-box { background: rgba(239,68,68,0.1); color: var(--accent-red); }
+
+/* Balance */
+.stat-card.balance::before { background: linear-gradient(90deg, var(--accent-blue), transparent); }
+.stat-card.balance .card-glow { background: radial-gradient(circle at 30% 30%, var(--glow-blue), transparent 60%); }
+.stat-card.balance .stat-icon-box { background: rgba(59,130,246,0.1); color: var(--accent-blue); }
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.stat-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    transition: transform var(--transition-slow);
+}
+
+.stat-card:hover .stat-icon-box {
+    transform: scale(1.1) rotate(-8deg);
+}
+
+.stat-tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+}
+
+.stat-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.stat-value {
+    font-size: 34px;
+    font-weight: 800;
+    margin-top: 4px;
+    letter-spacing: -1px;
+    line-height: 1.1;
+}
+
+.stat-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.stat-bar-track {
+    width: 100%;
+    height: 5px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    margin-top: 20px;
+    overflow: hidden;
+}
+
+.stat-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    width: 0%;
+    transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-bar-fill.green { background: linear-gradient(90deg, #10b981, #34d399); }
+.stat-bar-fill.red { background: linear-gradient(90deg, #ef4444, #f87171); }
+.stat-bar-fill.blue { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+
+/* ==========================================
+   ACTION / NAV CARDS
+   ========================================== */
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+@media (max-width: 900px) {
+    .actions-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 500px) {
+    .actions-grid { grid-template-columns: 1fr; }
+}
+
+.action-card {
+    position: relative;
+    border-radius: var(--radius-xl);
+    padding: 32px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all var(--transition-slow);
+    border: 1px solid transparent;
+    isolation: isolate;
+    text-decoration: none;
+    color: white;
+    display: block;
+}
+
+.action-card .card-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    transition: filter var(--transition-normal);
+}
+
+.action-card .card-shine {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        105deg, transparent 40%, rgba(255,255,255,0.04) 45%,
+        rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 55%, transparent 60%
+    );
+    background-size: 300% 100%;
+    animation: shine 5s ease-in-out infinite;
+}
+
+@keyframes shine {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.action-card .card-number {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 56px;
+    font-weight: 900;
+    opacity: 0.04;
+    line-height: 1;
+}
+
+.action-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: rgba(255,255,255,0.15);
+}
+
+.action-card:active {
+    transform: translateY(-4px) scale(1.01);
+}
+
+.action-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 20px;
+    transition: all var(--transition-slow);
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.action-card:hover .action-icon {
+    transform: scale(1.12) rotate(-8deg);
+    background: rgba(255,255,255,0.2);
+}
+
+.action-card h3 {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.action-card p {
+    font-size: 13px;
+    opacity: 0.65;
+    line-height: 1.5;
+}
+
+.action-arrow {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-md);
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all var(--transition-normal);
+}
+
+.action-card:hover .action-arrow {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Card colors */
+.action-card.green .card-bg { background: linear-gradient(135deg, #047857, #059669, #10b981); }
+.action-card.green:hover { box-shadow: 0 20px 60px rgba(16,185,129,0.25); }
+
+.action-card.red .card-bg { background: linear-gradient(135deg, #991b1b, #dc2626, #ef4444); }
+.action-card.red:hover { box-shadow: 0 20px 60px rgba(239,68,68,0.25); }
+
+.action-card.purple .card-bg { background: linear-gradient(135deg, #5b21b6, #7c3aed, #8b5cf6); }
+.action-card.purple:hover { box-shadow: 0 20px 60px rgba(139,92,246,0.25); }
+
+.action-card.amber .card-bg { background: linear-gradient(135deg, #92400e, #d97706, #f59e0b); }
+.action-card.amber:hover { box-shadow: 0 20px 60px rgba(245,158,11,0.25); }
+
+.action-card.blue .card-bg { background: linear-gradient(135deg, #1e40af, #2563eb, #3b82f6); }
+.action-card.blue:hover { box-shadow: 0 20px 60px rgba(59,130,246,0.25); }
+
+/* ==========================================
+   WIDGETS SECTION
+   ========================================== */
+.widgets-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+@media (max-width: 900px) {
+    .widgets-grid { grid-template-columns: 1fr; }
+}
+
+.widget-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    transition: all var(--transition-normal);
+}
+
+.widget-card:hover {
+    border-color: var(--border-hover);
+}
+
+.widget-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.widget-title h3 {
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.widget-title h3 i {
+    color: var(--accent-blue);
+}
+
+/* ==========================================
+   DONUT CHART WIDGET
+   ========================================== */
+.donut-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.donut-svg-wrap {
+    position: relative;
+    width: 180px;
+    height: 180px;
+}
+
+.donut-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.donut-svg-wrap circle {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dasharray 2s cubic-bezier(0.4,0,0.2,1);
+}
+
+.donut-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    text-align: center;
+}
+
+.donut-center .big {
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.donut-center .small {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.legend-row .legend-val {
+    margin-left: auto;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* ==========================================
+   HEALTH METER WIDGET
+   ========================================== */
+.health-score-big {
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.health-label-big {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.health-bar {
+    width: 100%;
+    height: 10px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 20px 0 8px;
+}
+
+.health-bar-inner {
+    height: 100%;
+    border-radius: 10px;
+    width: 0%;
+    transition: width 2.5s cubic-bezier(0.4,0,0.2,1);
+    background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+    position: relative;
+}
+
+.health-bar-inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    animation: barShimmer 2s ease-in-out infinite;
+}
+
+@keyframes barShimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.health-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.tip-chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-color);
+    padding: 8px 14px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+}
+
+.tip-chip:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-hover);
+}
+
+/* ==========================================
+   MINI BAR CHART
+   ========================================== */
+.mini-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 100px;
+    margin-top: 16px;
+}
+
+.mini-bar {
+    flex: 1;
+    border-radius: 6px 6px 0 0;
+    min-height: 8px;
+    transition: height 1.5s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+    cursor: pointer;
+}
+
+.mini-bar:hover {
+    opacity: 0.8;
+    transform: scaleY(1.05);
+    transform-origin: bottom;
+}
+
+.mini-bar .bar-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(5px);
+    background: rgba(0,0,0,0.9);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s;
+}
+
+.mini-bar:hover .bar-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.bar-labels {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.bar-labels span {
+    flex: 1;
+    text-align: center;
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+/* ==========================================
+   NOTIFICATION PANEL
+   ========================================== */
+.notif-panel {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 400px;
+    max-width: 100vw;
+    height: 100vh;
+    background: rgba(8,12,30,0.98);
+    backdrop-filter: blur(40px);
+    border-left: 1px solid var(--border-color);
+    z-index: 300;
+    transition: right var(--transition-normal);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.notif-panel.open {
+    right: 0;
+}
+
+.notif-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.notif-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.notif-close {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all var(--transition-fast);
+}
+
+.notif-close:hover {
+    background: rgba(239,68,68,0.1);
+    color: var(--accent-red);
+    border-color: rgba(239,68,68,0.2);
+}
+
+.notif-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.notif-item {
+    display: flex;
+    gap: 14px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    transition: background var(--transition-fast);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.notif-item:hover {
+    background: var(--bg-card-hover);
+}
+
+.notif-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.notif-text h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.notif-text p {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.notif-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.notif-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 290;
+}
+
+.notif-overlay.open {
+    display: block;
+}
+
+/* ==========================================
+   COMMAND PALETTE / SEARCH MODAL
+   ========================================== */
+.cmd-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 500;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 15vh;
+}
+
+.cmd-overlay.open {
+    display: flex;
+}
+
+.cmd-modal {
+    width: 560px;
+    max-width: 90vw;
+    background: rgba(15,20,40,0.98);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    animation: cmdPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes cmdPop {
+    from { opacity: 0; transform: scale(0.95) translateY(-20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.cmd-input-wrap {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+    gap: 12px;
+}
+
+.cmd-input-wrap i {
+    color: var(--text-muted);
+    font-size: 18px;
+}
+
+.cmd-input-wrap input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+}
+
+.cmd-input-wrap input::placeholder {
+    color: var(--text-muted);
+}
+
+.cmd-input-wrap kbd {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.cmd-results {
+    max-height: 350px;
+    overflow-y: auto;
+    padding: 8px;
+}
+
+.cmd-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+.cmd-item:hover,
+.cmd-item.active {
+    background: var(--bg-card-hover);
+}
+
+.cmd-item i {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+}
+
+.cmd-item .cmd-label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.cmd-item .cmd-shortcut {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* ==========================================
+   FOOTER
+   ========================================== */
+.dash-footer {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+.dash-footer a {
+    color: var(--accent-blue);
+    text-decoration: none;
+}
+
+/* ==========================================
+   UTILITY ANIMATIONS
+   ========================================== */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.anim-in {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 0.7s ease-out forwards;
+}
+
+/* Ripple */
+.ripple-host {
+    position: relative;
+    overflow: hidden;
+}
+
+.ripple-fx {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    transform: scale(0);
+    animation: rippleFx 0.7s ease-out;
+    pointer-events: none;
+}
+
+@keyframes rippleFx {
+    to { transform: scale(4); opacity: 0; }
+}
+
+/* Tooltip */
+[data-tip] {
+    position: relative;
+}
+
+[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: rgba(0,0,0,0.95);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.25s;
+    z-index: 50;
+    font-weight: 500;
+}
+
+[data-tip]:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Loading skeleton */
+.skeleton {
+    background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.5s ease-in-out infinite;
+    border-radius: var(--radius-sm);
+}
+
+@keyframes skeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+</style>
+</head>
+
+<body>
+
+<script>
+if (!localStorage.getItem("user")) {
+    window.location.href = "login.html";
+}
+</script>
+
+<!-- Background layers -->
+<div class="mesh-gradient"></div>
+<div class="grid-lines"></div>
+<canvas id="particleCanvas"></canvas>
+
+<!-- Notification overlay -->
+<div class="notif-overlay" id="notifOverlay" onclick="closeNotif()"></div>
+
+<!-- Command palette overlay -->
+<div class="cmd-overlay" id="cmdOverlay" onclick="closeCmdFromOverlay(event)">
+    <div class="cmd-modal">
+        <div class="cmd-input-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="cmdInput" placeholder="Search pages, actions..." oninput="filterCmd(this.value)">
+            <kbd>ESC</kbd>
+        </div>
+        <div class="cmd-results" id="cmdResults">
+            <div class="cmd-item" onclick="go('income.html')">
+                <i style="background:rgba(16,185,129,0.12);color:#34d399;"><span class="fas fa-coins"></span></i>
+                <span class="cmd-label">Income</span>
+                <span class="cmd-shortcut">Add earnings</span>
+            </div>
+            <div class="cmd-item" onclick="go('expense.html')">
+                <i style="background:rgba(239,68,68,0.12);color:#f87171;"><span class="fas fa-receipt"></span></i>
+                <span class="cmd-label">Expenses</span>
+                <span class="cmd-shortcut">Track spending</span>
+            </div>
+            <div class="cmd-item" onclick="go('transfer.html')">
+                <i style="background:rgba(139,92,246,0.12);color:#a78bfa;"><span class="fas fa-paper-plane"></span></i>
+                <span class="cmd-label">Transfer</span>
+                <span class="cmd-shortcut">Send money</span>
+            </div>
+            <div class="cmd-item" onclick="go('savings.html')">
+                <i style="background:rgba(245,158,11,0.12);color:#fbbf24;"><span class="fas fa-piggy-bank"></span></i>
+                <span class="cmd-label">Savings</span>
+                <span class="cmd-shortcut">Set goals</span>
+            </div>
+            <div class="cmd-item" onclick="go('analytics.html')">
+                <i style="background:rgba(59,130,246,0.12);color:#60a5fa;"><span class="fas fa-chart-pie"></span></i>
+                <span class="cmd-label">Analytics</span>
+                <span class="cmd-shortcut">View insights</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notifPanel">
+    <div class="notif-header">
+        <h3><i class="fas fa-bell" style="margin-right:8px;color:var(--accent-blue)"></i>Notifications</h3>
+        <button class="notif-close" onclick="closeNotif()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="notif-body" id="notifBody">
+        <!-- filled by JS -->
+    </div>
+</div>
+
+<!-- ===================== APP LAYOUT ===================== -->
+<div class="app-layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="collapse-btn" onclick="toggleCollapse()" data-tip="Collapse"><i class="fas fa-chevron-left" id="collapseIcon"></i></div>
+
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon"><i class="fas fa-bolt"></i></div>
+            <div class="sidebar-logo-text">
+                <h2>FinanceIQ</h2>
+                <p>Budget Planner</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <div class="nav-item active" onclick="go('dashboard.html')">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="go('income.html')">
+            <i class="fas fa-coins"></i>
+            <span>Income</span>
+        </div>
+        <div class="nav-item" onclick="go('expense.html')">
+            <i class="fas fa-receipt"></i>
+            <span>Expenses</span>
+            <span class="nav-badge" id="expCountBadge">0</span>
+        </div>
+        <div class="nav-item" onclick="go('transfer.html')">
+            <i class="fas fa-paper-plane"></i>
+            <span>Transfer</span>
+        </div>
+
+        <div class="nav-section-label">Planning</div>
+        <div class="nav-item" onclick="go('savings.html')">
+            <i class="fas fa-piggy-bank"></i>
+            <span>Savings</span>
+        </div>
+        <div class="nav-item" onclick="go('analytics.html')">
+            <i class="fas fa-chart-pie"></i>
+            <span>Analytics</span>
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="sidebar-avatar" id="sideAvatar"></div>
+            <div class="sidebar-user-info">
+                <div class="name" id="sideName"></div>
+                <div class="role">Personal Account</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- Sidebar mobile overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+<!-- TOP NAVBAR -->
+<header class="top-navbar">
+    <div class="navbar-left">
+        <button class="menu-toggle" onclick="openSidebar()"><i class="fas fa-bars"></i></button>
+        <div class="navbar-search">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search anything..." onfocus="openCmd()" readonly>
+            <span class="search-shortcut">⌘K</span>
+        </div>
+    </div>
+    <div class="navbar-right">
+        <div class="live-indicator" style="margin-right:8px;">
+            <span class="live-dot"></span>
+            <span id="liveTime">--:--</span>
+        </div>
+        <button class="navbar-btn" data-tip="Theme" onclick="toggleTheme()">
+            <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+        <button class="navbar-btn" data-tip="Notifications" onclick="openNotif()">
+            <i class="fas fa-bell"></i>
+            <span class="badge" id="bellBadge"></span>
+        </button>
+        <div class="navbar-divider"></div>
+        <div class="navbar-avatar" id="navAvatar" data-tip="Profile" onclick="openCmd()"></div>
+        <button onclick="logout()" class="logout-btn" style="margin-left:4px;">
+            <i class="fas fa-arrow-right-from-bracket"></i>
+            <span class="hidden sm:inline">Logout</span>
+        </button>
+    </div>
+</header>
+
+<!-- PAGE CONTENT -->
+<div class="page-content">
+
+<!-- HERO BANNER -->
+<div class="hero-banner anim-in" style="animation-delay:0.1s">
+    <div class="hero-eyebrow"><span class="live-dot"></span> Live Dashboard</div>
+    <h1 class="hero-title">
+        <span id="greetText">Good Morning</span>, <span id="heroUser"></span> 👋<br>
+        Your <span class="gradient">Financial Intelligence</span>
+    </h1>
+    <p class="hero-subtitle">Track your income, manage expenses, plan your budget, and grow your savings — all in one place.</p>
+    <p class="hero-date"><i class="far fa-calendar-alt"></i> <span id="dateDisplay"></span></p>
+    <div class="hero-actions">
+        <div class="hero-chip streak"><i class="fas fa-fire"></i> <span id="streakVal">0</span> Day Streak</div>
+        <div class="hero-chip score"><i class="fas fa-heart-pulse"></i> Score: <span id="heroScore">--</span></div>
+        <div class="hero-chip"><i class="fas fa-arrow-trend-up"></i> <span id="txCount">0</span> Transactions</div>
+    </div>
+</div>
+
+<!-- STAT CARDS -->
+<div class="section-header anim-in" style="animation-delay:0.3s">
+    <div class="section-title">
+        <div class="section-icon" style="background:rgba(59,130,246,0.1);color:var(--accent-blue);"><i class="fas fa-chart-bar"></i></div>
+        <h2>Financial Summary</h2>
+        <div class="section-line"></div>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card income anim-in" style="animation-delay:0.4s" data-tip="Your total earnings">
+        <div class="card-glow"></div>
+        <div class="stat-top">
+            <div class="stat-icon-box"><i class="fas fa-arrow-trend-up"></i></div>
+            <span class="stat-tag" style="background:rgba(16,185,129,0.1);color:var(--accent-green);">Active</span>
+        </div>
+        <p class="stat-label">Total Income</p>
+        <p id="income" class="stat-value" style="color:var(--accent-green);">₹0</p>
+        <p class="stat-sub">This fiscal period</p>
+        <div class="stat-bar-track">
+            <div class="stat-bar-fill green" id="incomeBar"></div>
+        </div>
+    </div>
+
+    <div class="stat-card expense anim-in" style="animation-delay:0.5s" data-tip="Expenses + Transfers">
+        <div class="card-glow"></div>
+        <div class="stat-top">
+            <div class="stat-icon-box"><i class="fas fa-arrow-trend-down"></i></div>
+            <span class="stat-tag" id="expTag" style="background:rgba(239,68,68,0.1);color:var(--accent-red);">-- %</span>
+        </div>
+        <p class="stat-label">Total Expenses</p>
+        <p id="expense" class="stat-value" style="color:var(--accent-red);">₹0</p>
+        <p class="stat-sub">Including transfers</p>
+        <div class="stat-bar-track">
+            <div class="stat-bar-fill red" id="expenseBar"></div>
+        </div>
+    </div>
+
+    <div class="stat-card balance anim-in" style="animation-delay:0.6s" data-tip="Remaining balance">
+        <div class="card-glow"></div>
+        <div class="stat-top">
+            <div class="stat-icon-box"><i class="fas fa-wallet"></i></div>
+            <span class="stat-tag" id="balTag" style="background:rgba(59,130,246,0.1);color:var(--accent-blue);">--</span>
+        </div>
+        <p class="stat-label">Balance</p>
+        <p id="balance" class="stat-value" style="color:var(--accent-blue);">₹0</p>
+        <p class="stat-sub">Available funds</p>
+        <div class="stat-bar-track">
+            <div class="stat-bar-fill blue" id="balanceBar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ACTION CARDS -->
+<div class="section-header anim-in" style="animation-delay:0.7s">
+    <div class="section-title">
+        <div class="section-icon" style="background:rgba(139,92,246,0.1);color:var(--accent-purple);"><i class="fas fa-bolt"></i></div>
+        <h2>Quick Actions</h2>
+        <div class="section-line"></div>
+    </div>
+</div>
+
+<div class="actions-grid">
+    <div class="action-card green ripple-host anim-in" style="animation-delay:0.8s" onclick="go('income.html')">
+        <div class="card-bg"></div>
+        <div class="card-shine"></div>
+        <span class="card-number">01</span>
+        <div class="action-icon"><i class="fas fa-coins"></i></div>
+        <h3>Income</h3>
+        <p>Add & manage your earnings</p>
+        <div class="action-arrow"><i class="fas fa-arrow-right"></i></div>
+    </div>
+
+    <div class="action-card red ripple-host anim-in" style="animation-delay:0.9s" onclick="go('expense.html')">
+        <div class="card-bg"></div>
+        <div class="card-shine"></div>
+        <span class="card-number">02</span>
+        <div class="action-icon"><i class="fas fa-receipt"></i></div>
+        <h3>Expenses</h3>
+        <p>Track your daily spending</p>
+        <div class="action-arrow"><i class="fas fa-arrow-right"></i></div>
+    </div>
+
+    <div class="action-card purple ripple-host anim-in" style="animation-delay:1.0s" onclick="go('transfer.html')">
+        <div class="card-bg"></div>
+        <div class="card-shine"></div>
+        <span class="card-number">03</span>
+        <div class="action-icon"><i class="fas fa-paper-plane"></i></div>
+        <h3>Transfer</h3>
+        <p>Send money instantly</p>
+        <div class="action-arrow"><i class="fas fa-arrow-right"></i></div>
+    </div>
+
+    <div class="action-card amber ripple-host anim-in" style="animation-delay:1.1s" onclick="go('savings.html')">
+        <div class="card-bg"></div>
+        <div class="card-shine"></div>
+        <span class="card-number">04</span>
+        <div class="action-icon"><i class="fas fa-piggy-bank"></i></div>
+        <h3>Savings</h3>
+        <p>Set financial goals & grow</p>
+        <div class="action-arrow"><i class="fas fa-arrow-right"></i></div>
+    </div>
+
+    <div class="action-card blue ripple-host anim-in" style="animation-delay:1.2s" onclick="go('analytics.html')">
+        <div class="card-bg"></div>
+        <div class="card-shine"></div>
+        <span class="card-number">05</span>
+        <div class="action-icon"><i class="fas fa-chart-pie"></i></div>
+        <h3>Analytics</h3>
+        <p>Deep insights & visual reports</p>
+        <div class="action-arrow"><i class="fas fa-arrow-right"></i></div>
+    </div>
+</div>
+
+<!-- WIDGETS ROW -->
+<div class="widgets-grid">
+
+    <!-- DONUT CHART -->
+    <div class="widget-card anim-in" style="animation-delay:1.3s">
+        <div class="widget-title">
+            <h3><i class="fas fa-chart-donut"></i> Budget Breakdown</h3>
+        </div>
+        <div class="donut-wrap">
+            <div class="donut-svg-wrap">
+                <svg viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,0.04)" stroke-width="12" fill="none"/>
+                    <circle id="dExp" cx="60" cy="60" r="50" stroke="#f87171" />
+                    <circle id="dTrans" cx="60" cy="60" r="50" stroke="#a78bfa" />
+                    <circle id="dBal" cx="60" cy="60" r="50" stroke="#34d399" />
+                </svg>
+                <div class="donut-center">
+                    <div class="big" id="donutPct">0%</div>
+                    <div class="small">Spent</div>
+                </div>
+            </div>
+            <div class="legend-list">
+                <div class="legend-row">
+                    <div class="legend-color" style="background:#f87171;"></div>
+                    <span>Expenses</span>
+                    <span class="legend-val" id="legExp">₹0</span>
+                </div>
+                <div class="legend-row">
+                    <div class="legend-color" style="background:#a78bfa;"></div>
+                    <span>Transfers</span>
+                    <span class="legend-val" id="legTrans">₹0</span>
+                </div>
+                <div class="legend-row">
+                    <div class="legend-color" style="background:#34d399;"></div>
+                    <span>Remaining</span>
+                    <span class="legend-val" id="legBal">₹0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mini bar chart -->
+        <div style="margin-top:28px;">
+            <p style="font-size:13px;font-weight:600;margin-bottom:4px;">Weekly Activity</p>
+            <div class="mini-bars" id="miniBars"></div>
+            <div class="bar-labels" id="barLabels"></div>
+        </div>
+    </div>
+
+    <!-- HEALTH METER -->
+    <div class="widget-card anim-in" style="animation-delay:1.4s">
+        <div class="widget-title">
+            <h3><i class="fas fa-heart-pulse"></i> Health Score</h3>
+        </div>
+        <div style="text-align:center;margin-bottom:16px;">
+            <div class="health-score-big" id="healthBig">--</div>
+            <div class="health-label-big" id="healthText">Calculating...</div>
+        </div>
+        <div class="health-bar">
+            <div class="health-bar-inner" id="healthBarFill"></div>
+        </div>
+        <div class="health-scale">
+            <span>Critical</span><span>Poor</span><span>Fair</span><span>Good</span><span>Excellent</span>
+        </div>
+        <div class="tip-list" id="tipList"></div>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="dash-footer anim-in" style="animation-delay:1.6s">
+    <p>FinanceIQ — Financial Intelligence & Budget Planning System</p>
+    <p style="margin-top:4px;">Built with ❤️ for smart money management</p>
+</div>
+
+</div><!-- end page-content -->
+</div><!-- end main-content -->
+</div><!-- end app-layout -->
+
+<!-- ===================== PARTICLES JS ===================== -->
+<script>
+// particles.js — Floating dots background
+(function(){
+    const c = document.getElementById('particleCanvas');
+    const ctx = c.getContext('2d');
+    let w, h, particles = [];
+
+    function resize(){
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    class P {
+        constructor(){
+            this.x = Math.random() * w;
+            this.y = Math.random() * h;
+            this.r = Math.random() * 1.5 + 0.5;
+            this.vx = (Math.random() - 0.5) * 0.3;
+            this.vy = (Math.random() - 0.5) * 0.3;
+            this.o = Math.random() * 0.3 + 0.05;
+        }
+        update(){
+            this.x += this.vx;
+            this.y += this.vy;
+            if(this.x < 0) this.x = w;
+            if(this.x > w) this.x = 0;
+            if(this.y < 0) this.y = h;
+            if(this.y > h) this.y = 0;
+        }
+        draw(){
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(140,160,255,${this.o})`;
+            ctx.fill();
+        }
+    }
+
+    for(let i = 0; i < 60; i++) particles.push(new P());
+
+    function loop(){
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => { p.update(); p.draw(); });
+
+        // draw lines
+        for(let i = 0; i < particles.length; i++){
+            for(let j = i+1; j < particles.length; j++){
+                let dx = particles[i].x - particles[j].x;
+                let dy = particles[i].y - particles[j].y;
+                let d = Math.sqrt(dx*dx + dy*dy);
+                if(d < 120){
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.strokeStyle = `rgba(140,160,255,${0.04 * (1 - d/120)})`;
+                    ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(loop);
+    }
+    loop();
+})();
+</script>
+
+<!-- ===================== MAIN SCRIPT ===================== -->
+<script>
+
+// ===== USER (UNCHANGED) =====
+let username = localStorage.getItem("user");
+document.getElementById("user") && (document.getElementById("user").innerText = username);
+document.getElementById("heroUser").innerText = username;
+document.getElementById("navAvatar").innerText = username ? username.charAt(0) : "?";
+document.getElementById("sideAvatar").innerText = username ? username.charAt(0) : "?";
+document.getElementById("sideName").innerText = username;
+
+// ===== NAVIGATION (UNCHANGED) =====
+function go(page) {
+    window.location.href = page;
+}
+
+// ===== LOGOUT (UNCHANGED) =====
+function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+}
+
+// ===== DATA FROM STORAGE (UNCHANGED LOGIC) =====
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+let transfers = JSON.parse(localStorage.getItem("transfers")) || [];
+
+// fake income (you can replace later with backend)
+let income = 50000;
+
+// calculate expense total
+let expenseTotal = expenses.reduce((sum, e) => sum + Number(e.a), 0);
+
+// calculate transfer total
+let transferTotal = transfers.reduce((sum, t) => sum + Number(t.amount), 0);
+
+// final balance
+let balance = income - expenseTotal - transferTotal;
+
+// display
+document.getElementById("income").innerText = "₹" + income;
+document.getElementById("expense").innerText = "₹" + (expenseTotal + transferTotal);
+document.getElementById("balance").innerText = "₹" + balance;
+
+
+// =======================================
+//  VISUAL / INTERACTIVE ENHANCEMENTS ONLY
+// =======================================
+
+// --- Count-up ---
+function countUp(el, target, prefix){
+    let dur = 1500, start = null;
+    function step(ts){
+        if(!start) start = ts;
+        let p = Math.min((ts - start)/dur, 1);
+        let ease = 1 - Math.pow(1-p, 4);
+        let v = Math.floor(ease * Math.abs(target));
+        el.innerText = (target < 0 ? "-":"") + prefix + v.toLocaleString('en-IN');
+        if(p < 1) requestAnimationFrame(step);
+        else el.innerText = (target < 0 ? "-":"") + prefix + Math.abs(target).toLocaleString('en-IN');
+    }
+    requestAnimationFrame(step);
+}
+setTimeout(()=>{
+    countUp(document.getElementById("income"), income, "₹");
+    countUp(document.getElementById("expense"), expenseTotal + transferTotal, "₹");
+    countUp(document.getElementById("balance"), balance, "₹");
+}, 500);
+
+// --- Progress bars ---
+setTimeout(()=>{
+    let ts = expenseTotal + transferTotal;
+    document.getElementById("incomeBar").style.width = "100%";
+    document.getElementById("expenseBar").style.width = (income > 0 ? Math.min((ts/income)*100,100) : 0) + "%";
+    document.getElementById("balanceBar").style.width = (income > 0 ? Math.max((balance/income)*100,0) : 0) + "%";
+}, 900);
+
+// --- Badges ---
+let expPct = income > 0 ? Math.round(((expenseTotal+transferTotal)/income)*100) : 0;
+document.getElementById("expTag").innerText = expPct + "%";
+document.getElementById("balTag").innerText = balance >= 0 ? "Surplus" : "Deficit";
+document.getElementById("expCountBadge").innerText = expenses.length;
+
+// --- Greeting ---
+(function(){
+    let h = new Date().getHours();
+    let g = h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening";
+    document.getElementById("greetText").innerText = g;
+})();
+
+// --- Clock ---
+function tick(){
+    document.getElementById("liveTime").innerText = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(tick, 1000); tick();
+
+// --- Date ---
+document.getElementById("dateDisplay").innerText = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// --- Transaction count ---
+let totalTx = expenses.length + transfers.length;
+document.getElementById("txCount").innerText = totalTx;
+
+// --- Streak ---
+(function(){
+    let last = localStorage.getItem("lastVisit");
+    let streak = parseInt(localStorage.getItem("streak")||"0");
+    let today = new Date().toDateString();
+    let yesterday = new Date(Date.now()-86400000).toDateString();
+    if(last === today){} 
+    else if(last === yesterday){ streak++; }
+    else { streak = 1; }
+    localStorage.setItem("lastVisit", today);
+    localStorage.setItem("streak", streak);
+    document.getElementById("streakVal").innerText = streak;
+})();
+
+// --- Health score ---
+let savingsRate = income > 0 ? Math.round((balance/income)*100) : 0;
+let healthScore = Math.max(0, Math.min(100, savingsRate + 50));
+document.getElementById("heroScore").innerText = healthScore;
+
+setTimeout(()=>{
+    document.getElementById("healthBarFill").style.width = healthScore + "%";
+}, 1300);
+
+let hb = document.getElementById("healthBig");
+let ht = document.getElementById("healthText");
+if(healthScore >= 80){ hb.innerText = healthScore; hb.style.color = "#34d399"; ht.innerText = "Excellent"; }
+else if(healthScore >= 60){ hb.innerText = healthScore; hb.style.color = "#fbbf24"; ht.innerText = "Good"; }
+else if(healthScore >= 40){ hb.innerText = healthScore; hb.style.color = "#f97316"; ht.innerText = "Fair"; }
+else { hb.innerText = healthScore; hb.style.color = "#ef4444"; ht.innerText = "Needs Work"; }
+
+// Tips
+let tips = [];
+if(savingsRate < 20) tips.push("💡 Save at least 20% of income");
+if(expenseTotal > income*0.5) tips.push("⚠️ Expenses exceed 50%");
+if(transferTotal > income*0.2) tips.push("📤 High transfer volume");
+if(savingsRate >= 30) tips.push("🎉 Great savings rate!");
+if(totalTx === 0) tips.push("📝 Start tracking transactions");
+if(!tips.length) tips.push("✅ Finances look healthy!");
+document.getElementById("tipList").innerHTML = tips.map(t=>`<div class="tip-chip">${t}</div>`).join('');
+
+// --- Donut chart ---
+setTimeout(()=>{
+    let C = 2 * Math.PI * 50;
+    let ts = expenseTotal + transferTotal;
+    let ep = income > 0 ? expenseTotal/income : 0;
+    let tp = income > 0 ? transferTotal/income : 0;
+    let bp = income > 0 ? Math.max(balance,0)/income : 0;
+
+    document.getElementById("dExp").setAttribute("stroke-dasharray", `${ep*C} ${C}`);
+    document.getElementById("dExp").setAttribute("stroke-dashoffset", "0");
+
+    document.getElementById("dTrans").setAttribute("stroke-dasharray", `${tp*C} ${C}`);
+    document.getElementById("dTrans").setAttribute("stroke-dashoffset", `-${ep*C}`);
+
+    document.getElementById("dBal").setAttribute("stroke-dasharray", `${bp*C} ${C}`);
+    document.getElementById("dBal").setAttribute("stroke-dashoffset", `-${(ep+tp)*C}`);
+
+    document.getElementById("donutPct").innerText = expPct + "%";
+}, 1200);
+
+document.getElementById("legExp").innerText = "₹" + expenseTotal.toLocaleString('en-IN');
+document.getElementById("legTrans").innerText = "₹" + transferTotal.toLocaleString('en-IN');
+document.getElementById("legBal").innerText = "₹" + Math.max(balance,0).toLocaleString('en-IN');
+
+// --- Mini bar chart (simulated weekly) ---
+(function(){
+    let days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    let vals = days.map(()=> Math.floor(Math.random()*3000 + 500));
+    let max = Math.max(...vals);
+    let barsHtml = '', labelsHtml = '';
+    let colors = ['#3b82f6','#60a5fa','#818cf8','#a78bfa','#8b5cf6','#34d399','#f59e0b'];
+    vals.forEach((v,i)=>{
+        let pct = (v/max)*100;
+        barsHtml += `<div class="mini-bar" style="height:${pct}%;background:${colors[i]};" ><div class="bar-tooltip">₹${v.toLocaleString('en-IN')}</div></div>`;
+        labelsHtml += `<span>${days[i]}</span>`;
+    });
+    document.getElementById("miniBars").innerHTML = barsHtml;
+    document.getElementById("barLabels").innerHTML = labelsHtml;
+})();
+
+// --- Notifications ---
+function genNotifs(){
+    let notifs = [
+        {icon:'💰', bg:'rgba(16,185,129,0.12)', title:'Income Recorded', desc:'₹50,000 income logged', time:'Just now'},
+        {icon:'⚠️', bg:'rgba(245,158,11,0.12)', title:'Budget Alert', desc:'You\'ve spent '+expPct+'% of income', time:'2 min ago'},
+        {icon:'📊', bg:'rgba(59,130,246,0.12)', title:'Weekly Report', desc:'Your analytics report is ready', time:'1 hour ago'},
+        {icon:'🎯', bg:'rgba(139,92,246,0.12)', title:'Savings Goal', desc:'Set a new savings target today', time:'3 hours ago'},
+        {icon:'🔥', bg:'rgba(239,68,68,0.12)', title:'Streak Active', desc:'You\'re on a '+localStorage.getItem("streak")+' day streak!', time:'Today'},
+    ];
+    let html = notifs.map(n=>`
+        <div class="notif-item">
+            <div class="notif-icon" style="background:${n.bg};font-size:22px;">${n.icon}</div>
+            <div class="notif-text">
+                <h4>${n.title}</h4>
+                <p>${n.desc}</p>
+                <span class="notif-time">${n.time}</span>
+            </div>
+        </div>
+    `).join('');
+    document.getElementById("notifBody").innerHTML = html;
+}
+genNotifs();
+
+function openNotif(){
+    document.getElementById("notifPanel").classList.add("open");
+    document.getElementById("notifOverlay").classList.add("open");
+    document.getElementById("bellBadge").style.display = "none";
+}
+function closeNotif(){
+    document.getElementById("notifPanel").classList.remove("open");
+    document.getElementById("notifOverlay").classList.remove("open");
+}
+
+// --- Command Palette ---
+function openCmd(){
+    document.getElementById("cmdOverlay").classList.add("open");
+    setTimeout(()=> document.getElementById("cmdInput").focus(), 100);
+}
+function closeCmd(){
+    document.getElementById("cmdOverlay").classList.remove("open");
+    document.getElementById("cmdInput").value = '';
+    filterCmd('');
+}
+function closeCmdFromOverlay(e){
+    if(e.target === document.getElementById("cmdOverlay")) closeCmd();
+}
+function filterCmd(val){
+    let items = document.querySelectorAll(".cmd-item");
+    items.forEach(item=>{
+        let text = item.querySelector(".cmd-label").innerText.toLowerCase();
+        item.style.display = text.includes(val.toLowerCase()) ? 'flex' : 'none';
+    });
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e){
+    if((e.metaKey || e.ctrlKey) && e.key === 'k'){
+        e.preventDefault();
+        openCmd();
+    }
+    if(e.key === 'Escape'){
+        closeCmd();
+        closeNotif();
+        closeSidebar();
+    }
+});
+
+// --- Sidebar ---
+function openSidebar(){
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("sidebarOverlay").classList.add("active");
+}
+function closeSidebar(){
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebarOverlay").classList.remove("active");
+}
+
+let collapsed = false;
+function toggleCollapse(){
+    collapsed = !collapsed;
+    document.getElementById("sidebar").classList.toggle("collapsed", collapsed);
+    document.getElementById("collapseIcon").className = collapsed ? "fas fa-chevron-right" : "fas fa-chevron-left";
+}
+
+// --- Theme ---
+let theme = localStorage.getItem("theme") || "dark";
+document.documentElement.setAttribute("data-theme", theme);
+updateThemeIcon();
+
+function toggleTheme(){
+    theme = theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+    updateThemeIcon();
+}
+
+function updateThemeIcon(){
+    document.getElementById("themeIcon").className = theme === "dark" ? "fas fa-moon" : "fas fa-sun";
+}
+
+// --- Ripple Effect ---
+document.querySelectorAll('.ripple-host').forEach(el=>{
+    el.addEventListener('click', function(e){
+        let fx = document.createElement('span');
+        fx.classList.add('ripple-fx');
+        let rect = this.getBoundingClientRect();
+        let sz = Math.max(rect.width, rect.height);
+        fx.style.width = fx.style.height = sz + 'px';
+        fx.style.left = (e.clientX - rect.left - sz/2) + 'px';
+        fx.style.top = (e.clientY - rect.top - sz/2) + 'px';
+        this.appendChild(fx);
+        setTimeout(()=> fx.remove(), 700);
+    });
+});
+
+</script>
+
+</body>
+</html>

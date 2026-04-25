@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics - FinanceIQ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#040812;color:#fff;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 20% 30%,rgba(59,130,246,0.08),transparent),radial-gradient(ellipse at 80% 70%,rgba(16,185,129,0.06),transparent)}
+.w{position:relative;z-index:1;max-width:560px;margin:40px auto;padding:0 20px}
+.back{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:50px;color:#94a3b8;font-size:14px;font-weight:600;text-decoration:none;transition:0.3s;margin-bottom:24px}
+.back:hover{background:rgba(255,255,255,0.1);color:#fff;transform:translateX(-4px)}
+.title{font-size:34px;font-weight:900;background:linear-gradient(135deg,#60a5fa,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.sub{color:rgba(255,255,255,0.35);font-size:14px;margin-bottom:28px}
+.card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:22px;padding:28px;margin-bottom:20px;transition:0.3s;animation:fade 0.5s ease both}
+.card:hover{border-color:rgba(255,255,255,0.12);transform:translateY(-4px)}
+@keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.stat-row:last-child{border:none}
+.stat-row .label{font-size:14px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:10px}
+.stat-row .label i{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.stat-row .val{font-size:20px;font-weight:800}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:16px}
+.bar{flex:1;border-radius:8px 8px 0 0;transition:height 1.5s cubic-bezier(0.4,0,0.2,1);position:relative;cursor:pointer;min-height:6px}
+.bar:hover{opacity:0.8;transform:scaleY(1.03);transform-origin:bottom}
+.bar .tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(4px);background:rgba(0,0,0,0.9);border:1px solid rgba(255,255,255,0.1);padding:4px 10px;border-radius:8px;font-size:11px;white-space:nowrap;opacity:0;transition:0.2s;pointer-events:none}
+.bar:hover .tip{opacity:1;transform:translateX(-50%) translateY(0)}
+.bar-labels{display:flex;gap:8px;margin-top:6px}
+.bar-labels span{flex:1;text-align:center;font-size:10px;color:rgba(255,255,255,0.25)}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}
+.donut{position:relative;width:150px;height:150px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:12;stroke-linecap:round;transition:stroke-dasharray 2s ease}
+.donut .center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.donut .center .pct{font-size:28px;font-weight:900}
+.donut .center .lbl{font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px}
+.legend{display:flex;flex-direction:column;gap:10px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+.score-big{font-size:56px;font-weight:900;text-align:center;margin:16px 0 4px}
+.score-label{text-align:center;font-size:16px;font-weight:600}
+.health-bar{width:100%;height:10px;background:rgba(255,255,255,0.05);border-radius:10px;overflow:hidden;margin:16px 0 8px}
+.health-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#ef4444,#f59e0b,#34d399);transition:width 2s ease}
+.health-scale{display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.25)}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="w">
+<a href="dashboard.html" class="back"><i class="fas fa-arrow-left"></i> Back</a>
+<h1 class="title"><i class="fas fa-chart-pie" style="margin-right:10px"></i>Analytics</h1>
+<p class="sub">Your complete financial insights</p>
+
+<!-- Overview -->
+<div class="card" style="animation-delay:0.1s" id="overview"></div>
+
+<!-- Bar Chart -->
+<div class="card" style="animation-delay:0.2s">
+<p style="font-weight:700;margin-bottom:4px"><i class="fas fa-chart-bar" style="color:#60a5fa;margin-right:8px"></i>Spending Breakdown</p>
+<div class="bar-chart" id="bars"></div>
+<div class="bar-labels" id="barLbls"></div>
+</div>
+
+<!-- Donut -->
+<div class="card" style="animation-delay:0.3s">
+<p style="font-weight:700;margin-bottom:16px"><i class="fas fa-chart-donut" style="color:#a78bfa;margin-right:8px"></i>Budget Split</p>
+<div class="donut-wrap">
+<div class="donut">
+<svg viewBox="0 0 120 120">
+<circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,0.04)" stroke-width="12"/>
+<circle id="d1" cx="60" cy="60" r="50" stroke="#f87171" stroke-dasharray="0 314"/>
+<circle id="d2" cx="60" cy="60" r="50" stroke="#a78bfa" stroke-dasharray="0 314"/>
+<circle id="d3" cx="60" cy="60" r="50" stroke="#34d399" stroke-dasharray="0 314"/>
+</svg>
+<div class="center"><div class="pct" id="dpct">0%</div><div class="lbl">Spent</div></div>
+</div>
+<div class="legend">
+<div class="legend-item"><div class="legend-dot" style="background:#f87171"></div>Expenses <strong id="le" style="margin-left:auto">₹0</strong></div>
+<div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Transfers <strong id="lt" style="margin-left:auto">₹0</strong></div>
+<div class="legend-item"><div class="legend-dot" style="background:#34d399"></div>Balance <strong id="lb" style="margin-left:auto">₹0</strong></div>
+</div></div></div>
+
+<!-- Health -->
+<div class="card" style="animation-delay:0.4s">
+<p style="font-weight:700;margin-bottom:4px"><i class="fas fa-heart-pulse" style="color:#f87171;margin-right:8px"></i>Financial Health</p>
+<div class="score-big" id="score">--</div>
+<div class="score-label" id="scoreLbl">Calculating...</div>
+<div class="health-bar"><div class="health-fill" id="hfill"></div></div>
+<div class="health-scale"><span>Poor</span><span>Fair</span><span>Good</span><span>Excellent</span></div>
+</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+$(document).ready(function(){
+    
+loadAnalytics();});
+    // =========================
+    // LOAD INCOME FROM DB
+    // =========================
+   function addIncome(){
+
+    let s = document.getElementById("sourceInp").value;
+    let a = document.getElementById("amountInp").value;
+
+    if(!s || !a){
+        alert("Enter data");
+        return;
+    }
+
+    fetch("http://localhost/testproj/backend/add_income.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "source=" + encodeURIComponent(s) + "&amount=" + encodeURIComponent(a)
+    })
+    .then(res => res.text())
+    .then(data => {
+        console.log("Response:", data);
+
+        if(data.includes("success")){
+            alert("Income saved to DB ✅");
+        } else {
+            alert("Error: " + data);
+        }
+
+        // clear inputs
+        document.getElementById("sourceInp").value="";
+        document.getElementById("amountInp").value="";
+    });
+}
+    // =========================
+    // LOAD EXPENSE (if stored locally)
+    // =========================
+   function addExpense(){
+    console.log("Adding expense...");
+
+    let categoryInput = document.getElementById("categoryInp");
+    let amountInput = document.getElementById("amountInp");
+
+    if(!categoryInput || !amountInput){
+        console.error("Inputs not found in DOM");
+        return;
+    }
+
+    let c = categoryInput.value;
+    let a = amountInput.value;
+
+    if(!c || !a){
+        alert("Enter data");
+        return;
+    }
+fetch("http://localhost/testproj/backend/expense.php", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: new URLSearchParams({
+        category: c,
+        amount: a
+    })
+})
+.then(res => res.text())
+.then(data => {
+    console.log( data);
+
+    if(data.includes("success")){
+        alert("Expense saved ✅");
+    } else {
+        alert("Error: " + data);
+    }
+});
+   }
+
+   
+
+
+    // =========================
+    // LOAD TRANSFERS
+    // =========================
+    
+function addTransfer(){
+
+    let from = document.getElementById("fromInp").value;
+    let to = document.getElementById("toInp").value;
+    let amount = document.getElementById("amountInp").value;
+
+    if(!from || !to || !amount){
+        alert("Enter all fields");
+        return;
+    }
+
+    fetch("http://localhost/testproj/backend/add_transfer.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "from=" + encodeURIComponent(from) +
+               "&to=" + encodeURIComponent(to) +
+               "&amount=" + encodeURIComponent(amount)
+    })
+    .then(res => res.text())
+    .then(data => {
+        console.log("Transfer:", data);
+
+        if(data.includes("success")){
+            alert("Transfer saved ✅");
+        } else {
+            alert("Error: " + data);
+        }
+    });
+}
+  function updateBars(income, expense, transfer, balance) {
+    // 1. Prepare data (using absolute values for scale, but real values for tips)
+    let data = [
+        { label: "Expense", value: expense, color: "#f87171" },
+        { label: "Transfer", value: transfer, color: "#a78bfa" },
+        { label: "Balance", value: balance, color: "#34d399" }
+    ];
+
+    // Calculate max for height scaling
+    let max = Math.max(...data.map(d => Math.max(0, d.value)), 1);
+
+    let barsHTML = "";
+    let labelsHTML = "";
+
+    data.forEach(d => {
+        // Calculate height based on 0 to 100%
+        let val = Math.max(0, d.value); 
+        let height = (val / max) * 100;
+        
+        // Use a minimum height of 5% so '0' values are still visible as a thin line
+        let barHeight = Math.max(height, 5);
+
+        // BARS HTML: Each bar is wrapped in a container to keep it slim
+        barsHTML += `
+            <div style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; width: 50px;">
+                <div class="bar" style="height:${barHeight}%; background:${d.color}; width: 25px; border-radius: 6px; position: relative;">
+                    <div class="tip" style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: bold; white-space: nowrap; color: white;">
+                        ₹${d.value.toLocaleString('en-IN')}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // LABELS HTML: Fixed width to match the bar container
+        labelsHTML += `<span style="width: 50px; text-align: center; font-size: 11px; opacity: 0.7; margin-top: 8px;">${d.label}</span>`;
+    });
+
+    // Inject into the containers
+    const barsContainer = document.getElementById("bars");
+    const labelsContainer = document.getElementById("barLbls");
+
+    if (barsContainer) {
+        barsContainer.style.display = "flex";
+        barsContainer.style.justifyContent = "space-around";
+        barsContainer.style.alignItems = "flex-end";
+        barsContainer.style.height = "160px"; // Adjust height to fit your card
+        barsContainer.innerHTML = barsHTML;
+    }
+
+    if (labelsContainer) {
+        labelsContainer.style.display = "flex";
+        labelsContainer.style.justifyContent = "space-around";
+        labelsContainer.innerHTML = labelsHTML;
+    }
+}// =========================
+    // MAIN ANALYTICS UPDATE
+    // =========================
+function loadAnalytics() {
+    Promise.all([
+        fetch("http://localhost/testproj/backend/get_income.php").then(r => r.json()),
+        fetch("http://localhost/testproj/backend/get_expense.php").then(r => r.json()),
+        fetch("http://localhost/testproj/backend/get_transfer.php").then(r => r.json()),
+        fetch("http://localhost/testproj/backend/get_savings.php").then(r => r.json())
+    ])
+    .then(([inc, exp, trans, sav]) => {
+        let income = Number(inc.total_income || 0);
+        let expense = Number(exp.total_expense || 0);
+        let transfer = Number(trans.total_transfer || 0);
+        let savings = Number(sav.total_savings || 0);
+
+        // Your Exact Formula: Balance = Income - Expense - Transfer - Savings
+        let balance = income - expense - transfer - savings;
+
+        // Visual Safety: Don't let the wheel break if balance is negative
+        let displayBalance = Math.max(0, balance);
+
+        // Update Text Labels
+        $("#le").text("₹" + expense.toLocaleString('en-IN'));
+        $("#lt").text("₹" + transfer.toLocaleString('en-IN'));
+        $("#lb").text("₹" + balance.toLocaleString('en-IN'));
+        
+        // Color balance red if negative
+        $("#lb").css("color", balance < 0 ? "#f87171" : "#34d399");
+
+        // Update the Visuals
+        updateDonut(expense, transfer, savings, displayBalance);
+        updateHealth(income, expense, transfer, savings);
+        updateBars(income, expense, transfer, balance);
+    })
+    .catch(err => console.error("Analytics Error:", err));
+}
+
+
+
+
+
+   
+    loadAnalytics();
+    function updateHealth(income, expense, transfer) {
+
+    let savings = income - expense - transfer;
+
+    let score = 0;
+
+    if (income > 0) {
+        let savingRatio = savings / income; // how much you save
+
+        score = Math.max(0, Math.min(100, savingRatio * 100));
+    }
+
+    // Update UI
+    document.getElementById("score").innerText = Math.round(score);
+
+    let label = "Poor";
+
+    if (score > 75) label = "Excellent";
+    else if (score > 50) label = "Good";
+    else if (score > 25) label = "Fair";
+
+    document.getElementById("scoreLbl").innerText = label;
+
+    document.getElementById("hfill").style.width = score + "%";
+}
+function updateDonut(expense, transfer, savings, balance) {
+    // 1. Calculate the total and arcs FIRST
+    let total = expense + transfer + savings + balance;
+    if (total <= 0) total = 1; 
+
+    let C = 314; // Circumference
+    let expArc = (expense / total) * C;
+    let transArc = (transfer / total) * C;
+    let savArc = (savings / total) * C;
+    let balArc = (balance / total) * C;
+
+    // 2. Update Expense (d1)
+    let d1 = document.getElementById("d1");
+    if (d1) {
+        d1.style.strokeDasharray = `${expArc} ${C}`;
+        d1.style.strokeDashoffset = 0;
+    }
+
+    // 3. Update Transfer (d2)
+    let d2 = document.getElementById("d2");
+    if (d2) {
+        d2.style.strokeDasharray = `${transArc} ${C}`;
+        d2.style.strokeDashoffset = -expArc;
+    }
+
+    // 4. Update Savings (d4)
+    let d4 = document.getElementById("d4");
+    if (d4) {
+        d4.style.strokeDasharray = `${savArc} ${C}`;
+        d4.style.strokeDashoffset = -(expArc + transArc);
+    }
+
+    // 5. Update Balance (d3)
+    let d3 = document.getElementById("d3");
+    if (d3) {
+        d3.style.strokeDasharray = `${balArc} ${C}`;
+        d3.style.strokeDashoffset = -(expArc + transArc + savArc);
+    }
+
+    // 6. Update Center Text
+    let dpct = document.getElementById("dpct");
+    if (dpct) {
+        let spentPct = ((expense + transfer) / total) * 100;
+        dpct.innerText = Math.round(spentPct) + "%";
+    }
+}
+</script>
+</body>
+</html>

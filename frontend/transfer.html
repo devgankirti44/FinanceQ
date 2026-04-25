@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer - FinanceIQ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#040812;color:#ffffff;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 30% 40%,rgba(139,92,246,0.08),transparent),radial-gradient(ellipse at 70% 60%,rgba(59,130,246,0.06),transparent)}
+.w{position:relative;z-index:1;max-width:520px;margin:40px auto;padding:0 20px}
+.back{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:50px;color:#94a3b8;font-size:14px;font-weight:600;text-decoration:none;transition:0.3s;margin-bottom:24px}
+.back:hover{background:rgba(255,255,255,0.1);color:#fff;transform:translateX(-4px)}
+.title{font-size:34px;font-weight:900;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.sub{color:rgba(255,255,255,0.35);font-size:14px;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);border-radius:50px;font-size:14px;font-weight:700;color:#a78bfa;margin-bottom:28px}
+.glass{background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.06);border-radius:22px;padding:28px;margin-bottom:24px}
+.f{position:relative;margin-bottom:18px}
+.f i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#475569;font-size:16px;transition:0.3s;pointer-events:none}
+.f input{width:100%;padding:15px 16px 15px 48px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.07);border-radius:14px;color:#fff;font-size:15px;font-family:inherit;outline:none;transition:0.3s}
+.f input:focus{border-color:#8b5cf6;box-shadow:0 0 25px rgba(139,92,246,0.12)}
+.f input:focus+i{color:#a78bfa;transform:translateY(-50%) scale(1.15)}
+.f input::placeholder{color:rgba(255,255,255,0.25)}
+.btn{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#5b21b6,#8b5cf6,#a78bfa);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;transition:0.4s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(139,92,246,0.3)}
+.toast{display:none;align-items:center;gap:10px;padding:14px 20px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);border-radius:14px;margin-top:16px;font-size:14px;font-weight:600;color:#c4b5fd}
+.toast.show{display:flex;animation:pop 0.4s cubic-bezier(0.175,0.885,0.32,1.275)}
+@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+.item{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:16px;margin-bottom:10px;transition:0.3s;animation:sl 0.4s ease both}
+.item:hover{transform:translateX(6px);border-color:rgba(139,92,246,0.2)}
+@keyframes sl{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.ic{width:44px;height:44px;border-radius:12px;background:rgba(139,92,246,0.1);color:#a78bfa;display:flex;align-items:center;justify-content:center;font-size:18px}
+.empty{text-align:center;padding:50px;opacity:0.3}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}.shake{animation:shake 0.35s}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="w">
+<a href="dashboard.html" class="back"><i class="fas fa-arrow-left"></i> Back</a>
+<h1 class="title"><i class="fas fa-paper-plane" style="margin-right:10px"></i>Transfer</h1>
+<p class="sub">Send money to anyone instantly</p>
+<div class="badge"><i class="fas fa-exchange-alt"></i> Total Sent: <span id="tot">₹0</span></div>
+<div class="glass">
+<div class="f"><input id="to" placeholder="Recipient name" autocomplete="off"><i class="fas fa-user"></i></div>
+<div class="f"><input id="amt" type="number" placeholder="Amount" autocomplete="off"><i class="fas fa-indian-rupee-sign"></i></div>
+<button class="btn" onclick="send()"><i class="fas fa-paper-plane" style="margin-right:8px"></i>Send Transfer</button>
+<div class="toast" id="toast"><i class="fas fa-check-circle" style="font-size:20px"></i>Transfer sent!</div>
+</div>
+<div id="list"></div>
+</div>
+<script>function send() {
+    let to = document.getElementById("to").value;
+    let amount = document.getElementById("amt").value;
+
+    if (!to || !amount) {
+        alert("Enter all fields");
+        return;
+    }
+
+    let formData = new URLSearchParams(); // Using URLSearchParams is often more reliable for PHP $_POST
+    formData.append("to", to);
+    formData.append("amount", amount);
+
+    fetch("http://localhost/testproj/backend/add_transfer.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData
+    })
+    .then(res => res.text())
+    .then(data => {
+        if (data.includes("success")) {
+            document.getElementById("toast").classList.add("show");
+            setTimeout(() => location.reload(), 1500); // Reload to show new total
+        } else {
+            alert("Error: " + data);
+        }
+    });
+}
+// Function to load the list from the database
+function loadTransfers() {
+    // 1. Get the Total Sum for the badge
+    fetch("http://localhost/testproj/backend/get_transfer.php")
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("tot").innerText = "₹" + Number(data.total_transfer).toLocaleString('en-IN');
+    });
+
+    // 2. Get the list of individual transfers
+    fetch("http://localhost/testproj/backend/get_transfer_list.php") // We will create this file
+    .then(res => res.json())
+    .then(data => {
+        let listHTML = "";
+        if (data.length === 0) {
+            listHTML = '<div class="empty">No transfers yet</div>';
+        } else {
+            data.forEach(t => {
+                listHTML += `
+                    <div class="item">
+                        <div style="display:flex; align-items:center; gap:15px">
+                            <div class="ic"><i class="fas fa-user"></i></div>
+                            <div>
+                                <div style="font-weight:700">${t.to}</div>
+                                <div style="font-size:12px; opacity:0.4">Sent via Transfer</div>
+                            </div>
+                        </div>
+                        <div style="font-weight:800; color:#a78bfa">₹${Number(t.amount).toLocaleString('en-IN')}</div>
+                    </div>
+                `;
+            });
+        }
+        document.getElementById("list").innerHTML = listHTML;
+    });
+}
+
+function send() {
+    let to = document.getElementById("to").value;
+    let amount = document.getElementById("amt").value;
+
+    if (!to || !amount) {
+        alert("Enter all fields");
+        return;
+    }
+
+    let formData = new URLSearchParams();
+    formData.append("to", to);
+    formData.append("amount", amount);
+
+    fetch("http://localhost/testproj/backend/add_transfer.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData
+    })
+    .then(res => res.text())
+    .then(data => {
+        if (data.includes("success")) {
+            document.getElementById("toast").classList.add("show");
+            
+            // Clear inputs
+            document.getElementById("to").value = "";
+            document.getElementById("amt").value = "";
+
+            // Refresh list and total without reloading page
+            setTimeout(() => {
+                document.getElementById("toast").classList.remove("show");
+                loadTransfers();
+            }, 1500);
+        } else {
+            alert("Error: " + data);
+        }
+    });
+}
+
+// Load list on startup
+window.onload = loadTransfers;
+
+</script>
+</body>
+</html>

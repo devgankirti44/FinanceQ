@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - FinanceIQ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#040812;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(59,130,246,0.08),transparent),radial-gradient(ellipse at 70% 60%,rgba(139,92,246,0.06),transparent)}
+.card{position:relative;z-index:1;width:100%;max-width:420px;padding:40px;background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.06);border-radius:28px;margin:20px}
+.logo{width:60px;height:60px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 24px;box-shadow:0 0 30px rgba(59,130,246,0.3)}
+h1{text-align:center;font-size:28px;font-weight:900;margin-bottom:4px}
+.sub{text-align:center;color:rgba(255,255,255,0.35);font-size:14px;margin-bottom:32px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,0.05);border-radius:14px;padding:4px;margin-bottom:28px}
+.tab{flex:1;padding:12px;text-align:center;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:0.3s;color:rgba(255,255,255,0.5)}
+.tab.active{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;box-shadow:0 4px 15px rgba(59,130,246,0.3)}
+.tab:hover:not(.active){color:#fff}
+
+.field{position:relative;margin-bottom:20px}
+.field i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#475569;font-size:16px;transition:0.3s;pointer-events:none}
+.field input{width:100%;padding:16px 16px 16px 48px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.07);border-radius:14px;color:#fff;font-size:15px;font-family:inherit;outline:none;transition:0.3s}
+.field input:focus{border-color:#3b82f6;box-shadow:0 0 25px rgba(59,130,246,0.12)}
+.field input:focus+i{color:#60a5fa;transform:translateY(-50%) scale(1.15)}
+.field input::placeholder{color:rgba(255,255,255,0.25)}
+.btn{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#1d4ed8,#3b82f6,#60a5fa);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;transition:0.4s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(59,130,246,0.3)}
+.btn.green{background:linear-gradient(135deg,#047857,#10b981,#34d399)}
+.btn.green:hover{box-shadow:0 12px 35px rgba(16,185,129,0.3)}
+
+.msg{display:none;align-items:center;gap:10px;padding:14px 20px;border-radius:14px;margin-top:16px;font-size:14px;font-weight:600}
+.msg.error{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);color:#fca5a5}
+.msg.success{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25);color:#6ee7b7}
+.msg.show{display:flex;animation:pop 0.4s cubic-bezier(0.175,0.885,0.32,1.275)}
+@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+
+.home-link{display:block;text-align:center;margin-top:20px;color:rgba(255,255,255,0.4);font-size:13px;text-decoration:none;transition:0.3s}
+.home-link:hover{color:#fff}
+
+/* Hide register form initially */
+#registerForm{display:none}
+
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake 0.35s}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div class="card">
+    <div class="logo"><i class="fas fa-bolt"></i></div>
+    <h1>FinanceIQ</h1>
+    <p class="sub" id="formSub">Login to your account</p>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab active" id="loginTab">Login</div>
+        <div class="tab" id="registerTab">Register</div>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm">
+        <div class="field">
+            <input type="text" id="loginUser" placeholder="Username">
+            <i class="fas fa-user"></i>
+        </div>
+        <div class="field">
+            <input type="password" id="loginPass" placeholder="Password">
+            <i class="fas fa-lock"></i>
+        </div>
+        <button class="btn" id="loginBtn">
+            <i class="fas fa-sign-in-alt" style="margin-right:8px"></i>Login
+        </button>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm">
+        <div class="field">
+            <input type="text" id="regUser" placeholder="Choose username">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <div class="field">
+            <input type="password" id="regPass" placeholder="Create password">
+            <i class="fas fa-lock"></i>
+        </div>
+        <div class="field">
+            <input type="password" id="regConfirm" placeholder="Confirm password">
+            <i class="fas fa-shield-check"></i>
+        </div>
+        <button class="btn green" id="regBtn">
+            <i class="fas fa-user-plus" style="margin-right:8px"></i>Create Account
+        </button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+
+    <a href="index.html" class="home-link">
+        <i class="fas fa-arrow-left"></i> Back to Homepage
+    </a>
+</div>
+
+<script>
+$(document).ready(function(){
+
+    // If already logged in
+    if(localStorage.getItem("user")){
+        window.location.href = "dashboard.html";
+    }
+
+    // Tab switching
+    $("#loginTab").click(function(){
+        $(this).addClass("active");
+        $("#registerTab").removeClass("active");
+        $("#loginForm").show();
+        $("#registerForm").hide();
+        $("#formSub").text("Login to your account");
+        $(".msg").removeClass("show");
+    });
+
+    $("#registerTab").click(function(){
+        $(this).addClass("active");
+        $("#loginTab").removeClass("active");
+        $("#registerForm").show();
+        $("#loginForm").hide();
+        $("#formSub").text("Create a new account");
+        $(".msg").removeClass("show");
+    });
+
+    // LOGIN
+    $("#loginBtn").click(function(){
+        let user = $("#loginUser").val().trim();
+        let pass = $("#loginPass").val().trim();
+
+        if(!user || !pass){
+            $("#loginForm .field input").each(function(){
+                if(!$(this).val()){
+                    $(this).addClass("shake");
+                    setTimeout(()=> $(this).removeClass("shake"), 350);
+                }
+            });
+            showMsg("Please fill all fields", "error");
+            return;
+        }
+
+        // Check if user exists
+        let users = JSON.parse(localStorage.getItem("users")) || {};
+
+        if(users[user] && users[user] === pass){
+            localStorage.setItem("user", user);
+            showMsg("Login successful! Redirecting...", "success");
+            setTimeout(()=> window.location.href = "dashboard.html", 1000);
+        } else if(users[user]){
+            showMsg("Wrong password!", "error");
+        } else {
+            showMsg("User not found! Please register first.", "error");
+        }
+    });
+
+    // REGISTER
+    $("#regBtn").click(function(){
+        let user = $("#regUser").val().trim();
+        let pass = $("#regPass").val().trim();
+        let confirm = $("#regConfirm").val().trim();
+
+        if(!user || !pass || !confirm){
+            $("#registerForm .field input").each(function(){
+                if(!$(this).val()){
+                    $(this).addClass("shake");
+                    setTimeout(()=> $(this).removeClass("shake"), 350);
+                }
+            });
+            showMsg("Please fill all fields", "error");
+            return;
+        }
+
+        if(pass.length < 4){
+            showMsg("Password must be at least 4 characters", "error");
+            return;
+        }
+
+        if(pass !== confirm){
+            showMsg("Passwords don't match!", "error");
+            return;
+        }
+
+        let users = JSON.parse(localStorage.getItem("users")) || {};
+
+        if(users[user]){
+            showMsg("Username already taken!", "error");
+            return;
+        }
+
+        // Save user
+        users[user] = pass;
+        localStorage.setItem("users", JSON.stringify(users));
+        localStorage.setItem("user", user);
+
+        showMsg("Account created! Redirecting...", "success");
+        setTimeout(()=> window.location.href = "dashboard.html", 1000);
+    });
+
+    // Enter key
+    $("#loginPass").keypress(function(e){
+        if(e.which === 13) $("#loginBtn").click();
+    });
+    $("#regConfirm").keypress(function(e){
+        if(e.which === 13) $("#regBtn").click();
+    });
+
+    function showMsg(text, type){
+        $("#msg").removeClass("show error success")
+            .addClass("show " + type)
+            .html('<i class="fas fa-' + (type==="error"?"exclamation-circle":"check-circle") + '" style="font-size:18px"></i>' + text);
+        setTimeout(()=> {
+            if(type === "error") $("#msg").removeClass("show");
+        }, 3000);
+    }
+});
+</script>
+</body>
+</html>

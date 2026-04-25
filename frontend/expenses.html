@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expenses</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#040812;color:#fff;min-height:100vh;overflow-x:hidden}
+
+.bg-fx{position:fixed;inset:0;z-index:0;
+background:radial-gradient(ellipse at 20% 40%,rgba(239,68,68,0.08),transparent),
+radial-gradient(ellipse at 80% 20%,rgba(139,92,246,0.06),transparent);
+animation:bgpulse 10s ease infinite alternate}
+@keyframes bgpulse{from{opacity:0.8}to{opacity:1}}
+
+.wrap{position:relative;z-index:1;max-width:520px;margin:40px auto;padding:0 20px}
+
+.back{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;
+background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);
+border-radius:50px;color:#94a3b8;font-size:14px;font-weight:600;
+text-decoration:none;transition:0.3s;margin-bottom:24px}
+.back:hover{background:rgba(255,255,255,0.1);color:#fff;transform:translateX(-4px)}
+
+.page-title{font-size:34px;font-weight:900;
+background:linear-gradient(135deg,#f87171,#a78bfa);
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.page-sub{color:rgba(255,255,255,0.35);font-size:14px;margin-bottom:12px}
+
+.total-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;
+background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);
+border-radius:50px;font-size:14px;font-weight:700;color:#f87171;margin-bottom:28px}
+
+.card{background:rgba(255,255,255,0.03);backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,0.06);border-radius:22px;padding:28px;margin-bottom:24px}
+
+.field{position:relative;margin-bottom:18px}
+.field i.field-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);
+color:#475569;font-size:16px;transition:0.3s;pointer-events:none}
+.field input{width:100%;padding:15px 16px 15px 48px;
+background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.07);
+border-radius:14px;color:#fff;font-size:15px;font-family:inherit;outline:none;transition:0.3s}
+.field input:focus{border-color:#ef4444;box-shadow:0 0 25px rgba(239,68,68,0.12);
+background:rgba(255,255,255,0.07)}
+.field input:focus+i.field-icon{color:#f87171;transform:translateY(-50%) scale(1.15)}
+.field input::placeholder{color:rgba(255,255,255,0.25)}
+
+.add-btn{width:100%;padding:16px;border:none;border-radius:14px;
+background:linear-gradient(135deg,#b91c1c,#ef4444,#f87171);
+color:#fff;font-size:16px;font-weight:700;font-family:inherit;
+cursor:pointer;transition:0.4s;overflow:hidden;position:relative}
+.add-btn:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(239,68,68,0.3)}
+.add-btn:active{transform:translateY(0)}
+.add-btn .ripple{position:absolute;border-radius:50%;
+background:rgba(255,255,255,0.25);transform:scale(0);animation:rp 0.6s ease-out;pointer-events:none}
+@keyframes rp{to{transform:scale(4);opacity:0}}
+
+.toast{display:none;align-items:center;gap:10px;padding:14px 20px;
+background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);
+border-radius:14px;margin-top:16px;font-size:14px;font-weight:600;color:#fca5a5}
+.toast.show{display:flex;animation:pop 0.4s cubic-bezier(0.175,0.885,0.32,1.275)}
+@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+
+.exp-count{font-size:12px;color:rgba(255,255,255,0.3);
+margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.exp-count span{background:rgba(239,68,68,0.15);color:#f87171;
+padding:2px 10px;border-radius:50px;font-weight:700}
+
+/* ---- EXPENSE ITEM (was .card inside #list) ---- */
+.expense-item{display:flex;align-items:center;justify-content:space-between;
+padding:16px 20px;background:rgba(255,255,255,0.03);
+border:1px solid rgba(255,255,255,0.05);border-radius:16px;
+margin-bottom:10px;transition:0.3s;animation:slideIn 0.4s ease both}
+.expense-item:hover{transform:translateX(6px);
+border-color:rgba(239,68,68,0.2);background:rgba(255,255,255,0.05)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+
+.exp-icon{width:44px;height:44px;border-radius:12px;
+background:rgba(239,68,68,0.1);color:#f87171;
+display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+
+.exp-del{width:36px;height:36px;border-radius:10px;
+background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);
+color:#f87171;display:flex;align-items:center;justify-content:center;
+cursor:pointer;font-size:13px;transition:0.3s;flex-shrink:0}
+.exp-del:hover{background:rgba(239,68,68,0.25);transform:scale(1.1)}
+
+.empty-state{text-align:center;padding:50px 20px;opacity:0.3}
+.empty-state i{font-size:52px;margin-bottom:14px;display:block}
+.empty-state p{font-size:15px}
+
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake 0.35s}
+</style>
+</head>
+
+<body>
+<div class="bg-fx"></div>
+
+<div class="wrap">
+
+    <!-- BACK (unchanged href) -->
+    <a href="dashboard.html" class="back">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+
+    <!-- HEADER -->
+    <h1 class="page-title"><i class="fas fa-receipt" style="margin-right:10px"></i>Expense Tracker</h1>
+    <p class="page-sub">Track every rupee you spend</p>
+    <div class="total-badge">
+        <i class="fas fa-fire"></i> Total Expenses: <span id="totalDisplay">₹0</span>
+    </div>
+
+    <!-- FORM CARD (original .card) -->
+    <div class="card mb-4">
+
+        <div class="field">
+            <input id="title" placeholder="Expense name" autocomplete="off">
+            <i class="fas fa-tag field-icon"></i>
+        </div>
+
+        <div class="field">
+            <input id="amount" type="number" placeholder="Amount" autocomplete="off">
+            <i class="fas fa-indian-rupee-sign field-icon"></i>
+        </div>
+
+        <button class="add-btn" onclick="addExpense()">
+            <i class="fas fa-plus" style="margin-right:8px"></i>Add Expense
+        </button>
+
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle" style="font-size:20px"></i>
+            Expense added!
+        </div>
+
+    </div>
+
+    <!-- COUNT -->
+    <div class="exp-count" id="expCount"></div>
+
+    <!-- LIST (original #list) -->
+    <div id="list" class="space-y-2"></div>
+
+</div>
+
+<script>
+
+// ===== ORIGINAL LOGIC — UNTOUCHED =====
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+function addExpense(){
+
+    let c = document.getElementById("title").value;
+    let a = document.getElementById("amount").value;
+
+    if(!c || !a){
+        alert("Enter data");
+        return;
+    }
+
+    fetch("http://localhost/testproj/backend/add_expense.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams({
+            category: c,
+            amount: a
+        })
+    })
+    .then(res => res.text())
+    .then(data => {
+        console.log(data);
+        loadExpenses(); // Refresh the list after adding
+        alert("Expense saved ✅");
+         loadExpenses();
+    });
+}
+function loadExpenses() {
+    fetch("http://localhost/testproj/backend/get_expense.php")
+    .then(res => res.json())
+    .then(data => {
+        let total = 0;
+        let html = "";
+        let count = 0;
+
+        // CHECK: Is data a list of items or just a total?
+        if (Array.isArray(data)) {
+            count = data.length;
+            data.forEach((e) => {
+                total += Number(e.amount);
+                html += `
+                    <div class="expense-item">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <div>
+                                <p style="font-weight:700">${e.category}</p>
+                                <p style="font-size:11px;opacity:0.3">ID: ${e.id}</p>
+                            </div>
+                            <div style="font-weight:800;color:#f87171">
+                                ₹${Number(e.amount).toLocaleString('en-IN')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        } else if (data && data.total_expense) {
+            // If PHP only sent the sum
+            total = Number(data.total_expense);
+            count = 1;
+            html = `<p style="text-align:center; opacity:0.5;">Summary view enabled</p>`;
+        } else {
+            html = `<p style="text-align:center; opacity:0.5;">No expenses found</p>`;
+        }
+
+        // Update the DOM
+        const listEl = document.getElementById("list");
+        const totalEl = document.getElementById("totalDisplay");
+        const countEl = document.getElementById("expCount");
+
+        if(listEl) listEl.innerHTML = html;
+        if(totalEl) totalEl.innerText = "₹" + total.toLocaleString('en-IN');
+        if(countEl) countEl.innerHTML = `Total Expenses: ${count}`;
+        
+        // Final math check for negative balance
+        checkBalance(total);
+    })
+    .catch(err => console.error("Fetch error:", err));
+}
+function checkBalance(totalEx) {
+    fetch("http://localhost/testproj/backend/get_income.php")
+    .then(r => r.json())
+    .then(inc => {
+        let income = Number(inc.total_income || 0);
+        let balance = income - totalEx;
+        
+        console.log("--- BUDGET CHECK ---");
+        console.log("Total Income: ₹" + income);
+        console.log("Total Expenses: ₹" + totalEx);
+        console.log("Resulting Balance: ₹" + balance);
+
+        if (balance < 0) {
+            console.warn("Your balance is negative because your expenses are higher than your recorded income!");
+        }
+    })
+    .catch(err => console.log("CheckBalance error:", err));
+}
+function render() {
+    // total
+    let total = expenses.reduce((s, e) => s + Number(e.a), 0);
+    document.getElementById("totalDisplay").innerText = "₹" + total.toLocaleString('en-IN');
+
+    // count badge
+    let countEl = document.getElementById("expCount");
+    countEl.innerHTML = expenses.length
+        ? `<i class="fas fa-list"></i> Showing <span>${expenses.length}</span> expense${expenses.length > 1 ? 's' : ''}`
+        : '';
+
+    // list
+    if (!expenses.length) {
+        document.getElementById("list").innerHTML =
+            `<div class="empty-state">
+                <i class="fas fa-ghost"></i>
+                <p>No expenses recorded yet</p>
+            </div>`;
+        return;
+    }
+
+    let html = "";
+    expenses.forEach((e, i) => {
+        html += `
+        <div class="expense-item" style="animation-delay:${i * 0.07}s">
+            <div style="display:flex;align-items:center;gap:14px">
+                <div class="exp-icon"><i class="fas fa-cart-shopping"></i></div>
+                <div>
+                    <p style="font-weight:700;font-size:15px">${e.t}</p>
+                    <p style="font-size:11px;opacity:0.35">Expense #${i + 1}</p>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+                <span style="font-size:18px;font-weight:800;color:#f87171">
+                    ₹${Number(e.a).toLocaleString('en-IN')}
+                </span>
+                <div class="exp-del" onclick="deleteExpense(${i})">
+                    <i class="fas fa-trash-can"></i>
+                </div>
+            </div>
+        </div>`;
+    });
+
+    document.getElementById("list").innerHTML = html;
+}
+
+// bonus: delete single expense
+function deleteExpense(i) {
+    expenses.splice(i, 1);
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+    render();
+}
+
+render();
+
+// enter key support
+document.getElementById("amount").addEventListener("keypress", e => {
+    if (e.key === "Enter") addExpense();
+});
+
+// ripple on button
+document.querySelector(".add-btn").addEventListener("click", function(e) {
+    let r = document.createElement("span");
+    r.className = "ripple";
+    let rect = this.getBoundingClientRect();
+    let sz = Math.max(rect.width, rect.height);
+    r.style.cssText = `width:${sz}px;height:${sz}px;
+        left:${e.clientX - rect.left - sz/2}px;
+        top:${e.clientY - rect.top - sz/2}px`;
+    this.appendChild(r);
+    setTimeout(() => r.remove(), 600);
+});
+
+</script>
+</body>
+</html>
